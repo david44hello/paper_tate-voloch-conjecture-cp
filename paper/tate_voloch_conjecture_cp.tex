@@ -1,0 +1,463 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Torsion Points Can't Sneak Up on Subvarieties: Tate-Voloch (1996) Conjecture Proved},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newcommand{\stmtname}{}
+\newtheorem*{stmtplain}{\stmtname}
+\theoremstyle{remark}
+\newtheorem*{stmtremark}{\stmtname}
+\newenvironment{stmt}[1]{\renewcommand{\stmtname}{#1}\begin{stmtplain}}{\end{stmtplain}}
+\newenvironment{stmtrem}[1]{\renewcommand{\stmtname}{#1}\begin{stmtremark}}{\end{stmtremark}}
+
+\title[The Tate--Voloch conjecture over $\mathbb C_p$]{Torsion Points Can't Sneak Up on Subvarieties: Tate--Voloch (1996) Conjecture Proved}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G10, 14K12; Secondary 11J61, 14G22, 14G45, 14L10}
+\keywords{Tate--Voloch conjecture, $p$-adic proximity to torsion, semiabelian varieties, Berkovich spaces, perfectoid tilt, Raynaud uniformization, Manin--Mumford conjecture}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the Tate--Voloch conjecture for every semiabelian variety \(G\) over \(\mathbb C_p\). For each closed subvariety \(X\subseteq G\) there is a constant \(c>0\) such that every torsion point \(P\) of \(G\) outside \(X\) satisfies \(d(P,X)\ge c\). This includes arbitrary reduction and torsion of arbitrary order. Scanlon proved the theorem when \(G\) descends to a finite extension of \(\mathbb Q_p\).
+
+We show that the Zariski closure of each individual point of the Berkovich closure of torsion is a torsion coset. The proof passes through Raynaud uniformization and the tilt of the tower of multiplication by \(p\). A separation theorem for inverse Frobenius iterates of compact modules controls cancellation at different valuation scales, including interactions with rational powers of periods. Specialization of compatible division points then reduces the finite-stabilizer case to the Manin--Mumford theorem. Key steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Theorems A and B themselves are not formalized; key steps of their proofs are verified in Lean 4, with no assumption beyond their stated hypotheses except Theorem 3.6(a) of \cite{PR} in the last step of Proposition 6.3. Checked with lake comparator using nanoda 0.4.32. Verified: the deduction of (1) from Theorem B; the sparse sequences and the expression $x = F^h w$ of Section 2.1; the scale estimates of Lemma 3.1 and the exponent trichotomy of Section 3.2; the lattice steps of Proposition 4.2; the equality (16) of Lemma 6.2 and the tower, torsion and locus steps of Proposition 6.3; (19), (20) and the bounded box of Section 7.1; and the algebraic independence, field automorphism and completion steps of Section 8.1. Lean source: \url{https://github.com/david44hello/paper_tate-voloch-conjecture-cp/tree/v1/lean}}
+
+\newpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Torsion and analytic limits}
+
+\begin{itemize}
+\tightlist
+\item
+  We prove the conjecture of Tate and Voloch \cite[{\S{}3, Remark (iii)}]{TV} over the completed algebraic closure of \(\mathbb Q_p\), including semiabelian varieties without a model over a finite extension of \(\mathbb Q_p\).
+\item
+  We describe the algebraic locus of a limit of torsion and prove a separation theorem in characteristic \(p\) that allows several rates of approach to the identity.
+\end{itemize}
+
+Write \(C=\mathbb C_p\), \(v(p)=1\), \(|a|=p^{-v(a)}\), \(k=\overline{\mathbb F}_p\). A semiabelian variety is an extension of an abelian variety by a torus. We write its group law additively, except on explicit torus coordinates. A torsion coset is a translate of a connected semiabelian subvariety by a torsion point. Points are allowed as cosets.
+
+\begin{stmt}{Theorem A}
+Let \(G/C\) be a semiabelian variety and \(X\subseteq G\) a closed subvariety. There exists \(c>0\) such that
+\[
+                  d(P,X)\ge c \quad (P\in G(C)_{\mathrm{tors}}\setminus X(C)).       \tag{1}
+\]
+Here one may take a projective compactification, use homogeneous equations for the closure of \(X\), normalize the coordinates of \(P\) to have maximum norm one and take the maximum norm of the values of the equations. One may also use distance to \(X(C)\) in the projective metric, or the usual local proximity convention \(-\log d\) with the inequality reversed and the constant changed.
+\end{stmt}
+
+\begin{stmt}{Theorem B}
+The closure of \(G(C)_{\mathrm{tors}}\) in the Berkovich analytification \(G^{\mathrm{an}}\) is compact. For every point in this closure its Zariski locus over \(C\) is a torsion coset.
+\end{stmt}
+
+The locus of a point \(x\) is the smallest closed algebraic subvariety \(Z\) with \(x\in Z^{\mathrm{an}}\). Equivalently it is the Zariski closure of any field-valued representative of \(x\) over \(C\), and is irreducible. For an algebraic morphism the new locus is the closure of the image of the old one.
+
+Tate and Voloch \cite[{Theorem 2 and \S{}3}]{TV} proved (1) for tori. Scanlon \cite[{Main Theorem}]{S} proved it for \(G\) defined over a finite extension of \(\mathbb Q_p\) with \(X\) still defined over \(C\). Corpet \cite[{Theorem 0.2}]{C} gave a different argument when both descend. Voloch \cite[{\S{}4}]{V} singles out even the case of totally degenerate abelian varieties (over a general complete nonarchimedean field \(K\), including \(C\)). The issue in that case already includes rational powers of periods with unbounded denominators. We address the original mixed-characteristic conjecture over \(C\). The broader question over arbitrary complete nonarchimedean fields in \cite[{Conjecture 4.1}]{V} is separate.
+
+Our argument uses the tilt of the multiplication tower, as in Qiu\textquotesingle s study of Manin--Mumford and proximity on moduli spaces \cite[{\S{}\S{}3--6}]{Q}. We use only a comparison on points. The main difficulty comes after tilting. Even the formal coordinates arising from a fixed finite number of generators may have unbounded Frobenius denominators. A single valuation scale need not describe a sequence of these points. In \S{}\S{}2--4 we separate the scales by working with algebraic loci over \(k\). The key is to use a whole subgroup once arbitrarily many scales occur. In \S{}\S{}5--6 we lift a tower over a trivially valued field and specialize it. Sections 7--8 apply both arguments to a Raynaud uniformization.
+
+\subsection{Reductions}
+
+Suppose we have proved compactness and the following assertion for all \(G\).
+
+\begin{stmt}{Finite-stabilizer assertion}
+If the locus \(Z\) of a limit of torsion has finite translation stabilizer, then the limit is a classical point.
+\end{stmt}
+
+A classical point in this closure is torsion. Indeed the topology at a classical point induces the usual metric neighborhoods there, and the torsion subgroup is discrete and closed in \(G(C)\). In local analytic parameters at zero, multiplication by \(p\) has linear part \(pI\) and nonlinear terms strictly smaller in norm than \(|p|\) times the norm of the argument on a sufficiently small ball. On a small ball the group law differs from addition by terms bounded by a constant times the product of the norms of the two arguments. It follows by induction that every positive integer prime to \(p\) preserves the norm there. Thus the ball has no nonzero torsion, and differences give closedness.
+
+For general \(Z\), put \(H=\operatorname{Stab}(Z)^0\). The quotient by \(H\) is semiabelian, and \(Z\) is the full inverse image of its image. The image is closed by openness of the quotient morphism and has finite stabilizer. The projected limit is therefore a torsion point. Since multiplication by a positive integer on \(H(C)\) is surjective, this proves Theorem B.
+
+For (1), a sequence of torsion points outside \(X\) with distances tending to zero would have an ultralimit along a nonprincipal ultrafilter on the positive integers in \(X^{\mathrm{an}}\) by compactness and the equations. By Theorem B the locus is a torsion coset contained in \(X\). Project by its underlying subgroup. The projected points converge along the ultrafilter to a classical torsion point, so they equal that point on a set in the ultrafilter, an impossibility. Distance in the projective metric gives the same conclusion by continuity of normalized homogeneous equations, or directly by the ultrametric inequality in affine unit charts. For local proximity functions the equations may be changed on a finite covering by bounded charts. On compact analytic subsets of \(G^{\mathrm{an}}\) the distance to the boundary of a projective compactification is bounded below. Thus the boundary term in changing proximity functions is bounded. Equivalently, on such charts a finite set of local generators gives the same zero-limit test by boundedness of the change-of-generator coefficients after shrinking around any proposed limit. See also \cite[{Theorem 1 and the following remark}]{D} for the model and equation conventions. This proves the reductions.
+
+We use a fixed ultrafilter on a (possibly uncountable) index set, writing \(n\) for the index. Any point of a closure admits such a presentation by taking an ultrafilter refining the neighborhoods. All limits, \(\to -\infty\), \(o(\cdot)\), inequalities between sequences, choices among finitely many possibilities and identities of sequences will be understood along this ultrafilter. An equality of sequences means equality on a set in the ultrafilter. In particular we distinguish exact zero from convergence to zero. The notation \(a_n=o(b_n)\) for positive sequences means \(a_n/b_n\to0\).
+
+\section{\texorpdfstring{Formal points over a field of characteristic \(p\)}{Formal points over a field of characteristic p}}
+
+Let \(K\) be an algebraically closed complete valued field of characteristic \(p\) with residue field \(k\) and value group \(\mathbb Q\). Use the same letter \(v\) for its valuation. Identify \(k\) with its canonical copy in \(K\). For a semiabelian variety \(B/k\) defined over \(\mathbb F_q\) let \(F\) be the \(q\)-power Frobenius and put
+\[
+              U_B=\ker(B(\mathcal O_K)\longrightarrow B(k)).
+\]
+For \(z\in U_B\) let \(\ell(z)\) be the minimum valuation of local parameters at the identity defined over \(k\), with \(\ell(0)=+\infty\). This is independent of parameters by expansion at the identity. Choosing parameters over \(\mathbb F_q\) gives \(\ell(Fz)=q\ell(z)\), and \(F\) acts bijectively on \(U_B\). Morphisms over \(k\) respecting the identity do not decrease \(\ell\). Addition of a point of depth at least \(s>0\) changes the value of any regular function over \(k\) near zero by an element of valuation at least \(s\). These assertions follow by evaluating power series with integral coefficients on the open unit polydisk.
+
+There is no nonzero torsion in \(U_B\), since multiplication kernels are finite and their geometric points are defined over \(k\). Multiplication by any positive integer is bijective on \(U_B\). Indeed a division point over \(K\) extends over \(\mathcal O_K\) by finiteness, and subtracting its reduction as a constant torsion point gives a formal division point. The inverse is continuous. To see continuity at zero, the ideal pulled back from zero in the completed local ring at zero contains a power of the maximal ideal, again by finiteness. Thus \(\ell([m]z)\le C_m\ell(z)\) for \(m>0\) and \(z\ne0\). The same argument, or a quasi-inverse up to multiplication, gives a topological isomorphism on formal points for every isogeny.
+
+Since \(\ell([p]z)\ge2\ell(z)\) by the differential, the integer action extends continuously to \(\mathbb Z_p\) by taking limits. Convergence is uniform on sets where \(\ell\) is bounded below by a positive constant. Here a compact module has the topology induced by the valuation. A finite list of formal points lies in a compact finitely generated \(F\)-stable \(\mathbb Z_p\)-submodule \(M\) of \(U_B\). Indeed \(F\) satisfies a monic integral polynomial, by the monic integral Weil polynomial of Frobenius on the abelian quotient and the polynomial \(T^d-q^d\) on a torus split over \(\mathbb F_{q^d}\), taking the product (compare \cite[{proof of Theorem 3.6}]{PR}). Adjoin finitely many forward iterates and take the \(\mathbb Z_p\)-span.
+
+\subsection{A separation theorem}
+
+Fix such an \(M\) and set
+\[
+                    V_M=\bigcup_{j\ge0} F^{-j}M.                           \tag{2}
+\]
+The group in (2) contains all division points of \(M\) in \(U_B\). In fact \(M\) is a finite free \(\mathbb Z_p\)-module with its usual topology, by torsion-freeness and compactness. The injective map \(F\) has open image of finite index, and \(F^jM\) tends uniformly to zero, so eventually \(F^jM\subseteq p^aM\) for any given \(a\). If \([m]x\in M\), remove the factor prime to \(p\) using its inverse in \(\mathbb Z_p\). For \([p^a]x\in M\) this gives \([p^a]F^jx\in p^a M\) for large \(j\), so \(F^jx\in M\) by injectivity of multiplication. Every nonzero \(x\in V_M\) has a unique expression \(F^h w\) with \(h\in\mathbb Z\) and \(w\in M\setminus FM\), by uniform convergence. The latter set is compact, and \(\ell(w)\) is bounded above and bounded away from zero on it.
+
+Call a sequence of rational numbers \textbf{sparse} if it is a finite sum
+\[
+                 \sum_{j=1}^r b_j p^{e_{j,n}},\qquad
+                 b_j\in\mathbb Q,\quad e_{j,n}\in\mathbb Z,\quad
+                 e_{j,n}\longrightarrow-\infty .                         \tag{3}
+\]
+Include the zero sequence. The sequences in (3) form a rational vector space, with equality along the ultrafilter. Every such sequence tends to zero.
+
+Fix compatible rational powers \(\pi^u\) of an element of \(K\) of valuation one. Thus \(u\mapsto\pi^u\) is a homomorphism on \(\mathbb Q\). We allow an auxiliary tuple \(\tau_n=\pi^{r_n}\) with \(r_n\) a vector of sparse sequences. Each coordinate is a finite product of \(q^{h_n}\)-powers of fixed elements of \(K^\times\), with \(h_n\to-\infty\), by choosing residues in (3) modulo \([\mathbb F_q:\mathbb F_p]\). The empty tuple is allowed. We keep this torus separate from \(U_B\), since the coordinates need not be units in \(K\).
+
+\begin{stmt}{Theorem 2.1}
+For a sequence \(x_n\in V_M\) and any such auxiliary tuple there is a decomposition
+\[
+                  x_n=a_n+b_n,\qquad a_n,b_n\in U_B,                       \tag{4}
+\]
+where \(b_n\) converges in \(U_B\), with the following properties.
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\item
+  For each Laurent polynomial \(f\) in the auxiliary variables with coefficients regular over \(k\) near the identity of \(B\), either \(f(a_n,\tau_n)=0\) or \(v(f(a_n,\tau_n))\) is sparse.
+\item
+  If \(f,g\) are such functions with equal finite valuations at \((a_n,\tau_n)\), then \(f(a_n,\tau_n)/g(a_n,\tau_n)\) has a fixed residue \(\alpha\in k^\times\) along the ultrafilter.
+\end{enumerate}
+
+More precisely, if \(x_n\in F^{l_n}M\) with \(l_n\in\mathbb Z\) and every auxiliary power in the chosen presentation has exponent \(h_n\ge l_n\), we may ensure \(\ell(a_n)\ge c q^{l_n}\) for some \(c>0\), and the difference between the ratio in (b) and \(\alpha\) has valuation at least \(c_{f,g}q^{l_n}\) for some \(c_{f,g}>0\). These estimates refer to the same decomposition for all functions.
+\end{stmt}
+
+The ratio need not converge to its residue. For example, the auxiliary coordinate \(\tau_n=\pi^{p^{-n}}\) gives \(1+\tau_n\) of residue one with \(v(\tau_n)=p^{-n}\). The quantitative part of (b) will control the error when the ratio is used as a coefficient at a smaller valuation scale.
+
+\section{Proof of the separation theorem}
+
+\subsection{Finitely many separated scales}
+
+Take fixed \(w_1,\ldots,w_r\in U_B\times (K^\times)^d\), allowing an auxiliary torus and using \(F\) also for its \(q\)-power map, and integer sequences \(h_{j,n}\) with
+\[
+          h_{j+1,n}-h_{j,n}\to+\infty,\qquad h_{r,n}\to-\infty .
+\]
+Write \(u_{j,n}=F^{h_{j,n}}w_j\) and \(s_{j,n}=q^{h_{j,n}}\). The \(k\)-locus of \(u_{j,n}\) is a fixed irreducible variety \(W_j\) along the ultrafilter. Indeed the locus of \(w_j\) is defined over a finite extension of \(\mathbb F_q\) and there are only finitely many conjugates. Each projects into \(B\) with zero in the closure of its projection, by reduction on \(B\). With no auxiliary torus each contains zero.
+
+\begin{stmt}{Lemma 3.1}
+For any Laurent polynomial \(f\) over \(k\) in the torus variables with coefficients regular near the origin of the product of the \(B\) factors, not identically zero on \(\prod_j W_j\), its value at \((u_{1,n},\ldots,u_{r,n})\) is nonzero with valuation
+\[
+                         \sum_{j=1}^r d_j s_{j,n},\qquad d_j\in\mathbb Q.     \tag{5}
+\]
+In particular this valuation is \(O(s_{r,n})\). For two such functions with equal valuation the ratio is a constant in \(k^\times\) up to an error of valuation at least \(c s_{1,n}\) with \(c>0\).
+\end{stmt}
+
+\begin{proof}
+Work on a product of affine neighborhoods at zero. Clear denominators nonzero at the origin, which have valuation zero. For any finite list of functions the resulting numerators are sums of products, drawn in the \(j\)th factor from a finite-dimensional \(k\)-space of functions on \(W_j\). Choose an integer \(D>0\) so that all the equations for the loci and the functions used in the products are defined over \(\mathbb F_{q^D}\), and fix \(h_{j,n}\bmod D\) for each \(j\). Replace \(w_j\) by the corresponding fixed Frobenius translate and subtract the residue from \(h_{j,n}\). In particular this replacement is a generic point of \(W_j\) over \(k\). It only rescales the \(s_{j,n}\) by fixed rational factors.
+
+On the \(j\)th space choose a \(k\)-basis with pairwise different valuations at the new fixed point. Indeed evaluation is injective there, and the filtration by valuations has at most as many distinct finite values as the dimension, with one-dimensional nonzero graded pieces since the residue field is \(k\). The new basis may use coefficients over a larger finite field. To account for this, use at index \(n\) the \(q^{h_{j,n}}\)-power twist of this basis. It remains a basis of the same space, since its original spanning functions and the locus are defined over the fixed finite field and the adjusted exponents are multiples of \(D\). The twists and all expansion coefficients are fixed along the ultrafilter after choosing residues modulo one further finite degree.
+
+Each basis element now evaluates to a fixed scalar raised to the corresponding Frobenius power. Distinct product basis elements have distinct valuations, by comparison at the last index where their valuations differ. Any nonzero linear combination has a unique term of least valuation, proving (5). The difference between two distinct term valuations has magnitude at least a positive constant times \(s_{1,n}\). Two sums with the same least valuation have proportional leading terms, which gives the ratio assertion, using cross multiplication for denominators.
+\end{proof}
+
+\subsection{Extracting the scales}
+
+We prove Theorem 2.1 by induction on \(\dim B\). In all cases merge any finite list of auxiliary powers into separated scales. Two integer exponents whose difference stays bounded differ by a fixed integer along the ultrafilter, so they can be combined at the smaller exponent by modifying the fixed point. Distinct remaining exponents can be put in increasing order with gaps tending to infinity. This works also when merging with any finite list of already separated formal terms. Use zero in the formal coordinate or \(1\) in missing torus coordinates. Thus Lemma 3.1 settles dimension zero by multiplication of the auxiliary factors. If there are no scales, only constants remain. If the sequence is zero or the exponents in its primitive expression are bounded below, it lies in a fixed compact set and we take \(a_n=0\), again using Lemma 3.1 for the auxiliary tuple. In the other case write \(x_n=F^{h_{1,n}}w_{1,n}\) with \(h_{1,n}\to-\infty\) and \(w_{1,n}\in M\setminus FM\). Let \(w_1\) be their limit in that set. Subtract \(u_{1,n}=F^{h_{1,n}}w_1\). The remainder belongs to \(F^{h_{1,n}+A}M\) for every fixed \(A\) along the ultrafilter, since \(F^AM\) is open for \(A\ge0\).
+
+Repeat this procedure on the remainder as long as its primitive exponent tends to \(-\infty\). This gives exactly the separated scales of \S{}3.1 for each finite initial segment. Until we merge the auxiliary powers, the \(W_j\) here refer only to the formal terms. Each contains zero and has positive dimension since a \(k\)-point in \(U_B\) is zero. If the procedure ends, put the compact remainder in \(b_n\) and take \(a_n\) to be the sum of the extracted terms. Merge the auxiliary powers into these scales. Apply Lemma 3.1 to the pullbacks by addition on \(B\) and multiplication in the auxiliary torus, taking exact zero if a function vanishes on the product of the resulting loci. Every scale used is at least \(q^{l_n}\) and the sum of formal terms has depth at least a positive multiple of \(q^{h_{1,n}}\). This gives all the conclusions.
+
+Suppose the extraction continues indefinitely. We use only finite initial segments, with no simultaneous choice of representatives on a countable intersection. For \(j\ge1\) let \(H_j\) be the smallest closed subgroup containing \(W_i\) for every \(i\ge j\). These are connected reduced subgroups, since the varieties are irreducible through zero and one can take the closure of the group they generate. They stabilize at a positive-dimensional semiabelian subvariety \(H\). Choose \(j\) from this stable range so far out that every auxiliary exponent is either smaller than \(h_{j,n}\) by a gap tending to infinity, or larger than every fixed \(h_{i,n}\) by such a gap. Indeed for each of the finitely many auxiliary exponents that does not satisfy the latter condition, pass one step beyond an index where the difference is bounded above. There exists \(r\ge j\) such that
+\[
+                         \overline{W_j+\cdots+W_r}=H.                      \tag{6}
+\]
+Indeed these closures are increasing and irreducible, hence eventually constant by dimension. Every later \(W_i\) stabilizes the eventual closure by translation, so the stabilizer contains \(H\), proving (6).
+
+Factor \(\tau_n=\tau_n^-\tau_n^+\) into the earlier and later powers just distinguished. Write \(A_n=(u_{1,n},\ldots,u_{j-1,n})\), let \(B_n\) be the sum from \(j\) to \(r\) and write \(z_n\) for the remainder after \(r\). Set \(s_n=s_{r,n}\) and \(t_n=s_{r+1,n}\). Then \(s_n=o(t_n)\) and \(z_n\in F^{h_{r+1,n}}M\). Merge \(\tau_n^-\) with the terms before \(j\). Let \(D\) be the closure of the image of the product of these merged loci under the map retaining the formal prefix variables and multiplying the corresponding auxiliary coordinates. By (6), Lemma 3.1 applies to functions at \((A_n,\tau_n^-,B_n)\) on \(D\times H\), by pullback to the product of the merged loci and the unchanged block from \(j\) to \(r\). The last scale is \(s_n\) and the first is at least \(q^{l_n}\). Empty prefixes are allowed.
+
+\subsection{The remaining terms}
+
+Choose a semiabelian subvariety \(J\) complementary to \(H\) up to isogeny. Over \(k\) every semiabelian variety splits up to isogeny. Its extension classes in the dual abelian variety are torsion, so pullback by a common multiple splits the extension. For clarity, in a product of a torus and an abelian variety a connected reduced subgroup contains the product of its abelian projection with zero in the torus. After dividing out the reduced identity component of its toric kernel, the subgroup maps with finite kernel onto the abelian projection and hence is proper, so its map to the remaining torus is constant. This gives the assertion. Complements follow from the character lattice and Poincar\'e reducibility, applying this argument to the reduced identity component of the inverse image of \(H\) under a splitting isogeny and taking images. All the maps are defined over some \(\mathbb F_{q^d}\).
+
+Addition \(H\times J\to B\) is an isogeny. Split \(z_n=\delta_n+z'_n\) by its inverse on formal points. Both terms have depth at least a positive multiple of \(t_n\), and
+\[
+                  z'_n\in (F^d)^{\lfloor h_{r+1,n}/d\rfloor} M_J
+\]
+for a fixed compact finitely generated \(F^d\)-stable module \(M_J\) of \(U_J\). Indeed the inverse commutes with \(F^d\) and is a continuous homomorphism, so we take the projection of the inverse image of \(M\) under the isomorphism of formal points. The depth bound follows from compactness after undoing those powers. Here and below \(F^d\) on the factors denotes their \(q^d\)-Frobenius.
+
+Apply induction in \(J\) with the auxiliary tuple \(\tau_n^+\). Express its powers for \(F^d\) by again choosing residues, so their exponents are at least \(\lfloor h_{r+1,n}/d\rfloor\). Write \(z'_n=a'_n+b'_n\), with \(b'_n\) convergent. The depth of \(a'_n\) and the valuation bound for errors of equal-valuation ratios are at least positive multiples of \(t_n\), since \(q^{d\lfloor h_{r+1,n}/d\rfloor}\) lies between \(q^{-d}t_n\) and \(t_n\). Take
+\[
+                 a_n=\sum_{i<j}u_{i,n}+(B_n+\delta_n)+a'_n,\qquad b_n=b'_n.       \tag{7}
+\]
+The asserted depth bound for \(a_n\) follows. It remains to check cancellation.
+
+\subsection{Cancellation between scales}
+
+Pull back any fixed pair of functions by addition in (7), treating the middle term as a single \(H\) variable. Clear a common denominator in the formal variables alone, nonzero at the origin. On the product in \S{}3.2 times \(J\), each numerator has the form
+\[
+                             \sum_\nu D_\nu(A,T^-,B_*)\,E_\nu(Z,T^+)               \tag{8}
+\]
+on affine neighborhoods of zero, with \(D_\nu\) linearly independent over \(k\) on \(D\times H\). Here \(B_*\) denotes the \(H\) variable and \(Z\) the \(J\) variable. The auxiliary variable is replaced by the product \(T^-T^+\) and the functions are Laurent polynomials in their respective torus variables. This is just the tensor product description of the coordinate ring, with a basis chosen after restriction.
+
+Evaluate at \((A_n,\tau_n^-,B_n+\delta_n,a'_n,\tau_n^+)\). Suppress the auxiliary arguments below. If all \(E_\nu(a'_n)\) vanish, the numerator is zero. Otherwise divide by one, \(E_*(a'_n)\), of least valuation. Every coefficient ratio then equals some \(c_\nu\in k\) up to error of valuation at least \(\epsilon t_n\) for some \(\epsilon>0\). For equal valuations this is the induction hypothesis. For a ratio of positive valuation, apply that hypothesis to \((E_*+E_\nu)/E_*\). The constant must be \(1\), as the ratio differs from \(1\) by an element of positive valuation.
+
+Thus the normalized numerator agrees, up to error of valuation at least \(\epsilon' t_n\), with
+\[
+                         \sum_\nu c_\nu D_\nu(A_n,B_n).
+\]
+Indeed removing \(\delta_n\) costs at most such an error on the formal variables, by \S{}2. The coordinates of \(\tau_n^-\) have sparse valuations supported on scales before \(h_{j,n}\). Thus each fixed Laurent monomial in these coordinates has valuation of magnitude \(O(s_n)\), so multiplication by it still leaves errors of valuation at least a positive multiple of \(t_n\). This also applies to the errors from coefficient ratios. The displayed function is nonzero on the product, since \(c_*=1\). Its valuation is given by (5), hence is \(O(s_n)\) and is strictly below the error valuation. This proves (a) after restoring the sparse valuation of \(E_*\) and using that the denominator is a unit.
+
+If two nonzero numerators have the same valuation, the two selected coefficients must have equal valuation. Otherwise their valuations differ by at least a positive multiple of \(t_n\), by the positive-valuation ratio argument just given, whereas their difference is \(O(s_n)=o(t_n)\). Their ratio therefore satisfies the inductive estimate. The leading sums have the same valuation and satisfy the ratio estimate of Lemma 3.1. Dividing by the leading sums reduces the error valuations by at most \(O(s_n)\), so the resulting errors still have valuation at least a positive multiple of \(t_n\). Combining these estimates gives (b) with a positive multiple of the first merged scale, hence of \(q^{l_n}\). All choices in (7) preceded the choice of functions. This completes the induction. \qed
+
+\section{Adjoining torus coordinates}
+
+For a complete valued field \(K\) as above write \(K_*\) for the completion of the following quotient. Take the ring of bounded sequences indexed by our index set and divide by the ideal of sequences whose norm tends to zero along our ultrafilter. Its norm is the ultralimit of the norms. Before completion this is already a field, since a sequence of positive limiting norm has bounded inverses on a set in the ultrafilter. It is algebraically closed when \(K\) is, since roots of monic polynomials of bounded degree and bounded coefficients have bounded norm, and completion preserves algebraic closedness. We regard \(K\) as a subfield via constant sequences. We use the same construction for \(C\).
+
+Sequences of integral points give points over \(\mathcal O_{K_*}\). Use one affine open on a set in the ultrafilter, and evaluate coordinates. Choices agree on overlaps by restriction to a principal open at the reduction of a point, or by the closed diagonal on the two affine charts. In particular for points of \(U_B\) one can always use a fixed affine neighborhood of zero, even though the result need not reduce to zero over \(K_*\). A convergent sequence gives its ordinary limit.
+
+\begin{stmt}{Lemma 4.1}
+Suppose \((a_n,\tau_n)\) satisfies (a) and (b) of Theorem 2.1, and take any sequence of tuples \(\gamma_n\) over \(k\) of a fixed finite length. In affine coordinates the tuples \((a_n,\tau_n,\gamma_n)\) give a point defined over a trivially valued subfield of \(K_*\) containing \(k\). More precisely any polynomial over \(k\) in these coordinates evaluates either to zero along the ultrafilter or to elements with sparse valuations.
+\end{stmt}
+
+\begin{proof}
+Expand the polynomial and take a \(k\)-basis for the span of the finitely many coefficient sequences in the ordinary ultrapower of \(k\) (sequences modulo equality along the ultrafilter). The value is then a sum \(\sum_i d_{i,n} f_i(a_n,\tau_n)\) with linearly independent coefficient sequences and \(f_i\) over \(k\). Discard the zero terms and divide by a function value of least valuation. Every normalized function value of valuation zero has fixed residue in \(k^\times\) by (b). Terms of strictly larger valuation have zero residue, even if that valuation difference tends to zero. Taking residues in \(K\) separately at each index now gives a nonzero result by linear independence. This proves the sparse valuation assertion. In \(K_*\) every nonzero such value therefore has norm one. Passing to the fraction field proves the lemma.
+\end{proof}
+
+\subsection{Rational powers}
+
+Fix compatible rational powers \(\pi^u\) in \(K^\times\) of an element of valuation one, so that \(u\mapsto\pi^u\) is a homomorphism. Suppose \(r_n\in\mathbb Q^d\) tends to zero componentwise. Put \(\pi^{r_n}=(\pi^{r_{i,n}})_i\). Each coordinate gives a unit in \(K_*\).
+
+\begin{stmt}{Proposition 4.2}
+Let \(x_n\in V_M\) and \(\gamma_n\in B(k)\). The point of \(B(K_*)\times\mathbb G_m^d(K_*)\) represented by
+\[
+                        (\gamma_n+x_n,\pi^{r_n})                           \tag{9}
+\]
+is a translate by an element of \(B(\mathcal O_K)\times(\mathcal O_K^\times)^d\) of a point over a trivially valued field containing \(k\).
+\end{stmt}
+
+\begin{proof}
+The characters \(m\in\mathbb Z^d\) for which \(\langle m,r_n\rangle\) is sparse form a saturated sublattice by (3). Choose character coordinates in which they are spanned by the first \(b\) coordinate characters.
+
+Apply Theorem 2.1 with precisely these first \(b\) coordinates as the auxiliary tuple. After subtracting the limit of \(b_n\) in (4) from the first group coordinate, Lemma 4.1 takes care of these powers, the formal point \(a_n\) and the coordinates of \(\gamma_n\) on a fixed affine chart.
+
+Consider a Laurent polynomial in the remaining power coordinates with coefficients polynomial in those already treated. Discard zero coefficients. Two distinct terms cannot have equal valuation, since equality would express the pairing with the difference of the exponent vectors as a difference of sparse valuations. The unique least valuation tends to zero, so in \(K_*\) every nonzero polynomial value has norm one. Taking fractions again gives a trivially valued field, and addition and the inverse character transformation are defined over \(k\). This proves the proposition.
+\end{proof}
+
+\section{The multiplication tower on integral points}
+
+From now on \(K=C^\flat\), the tilt. We recall the field facts we use \cite[{Lemma 3.4 and Theorem 3.7}]{P}. This is an algebraically closed complete field as in \S{}2. For any complete algebraically closed extension \(D/C\) we have the multiplicative description \(D^\flat=\lim_{\leftarrow\,u\mapsto u^p}D\) with first projection \(x\mapsto x^\sharp\). It preserves valuations and induces ring isomorphisms
+\[
+        \mathcal O_{D^\flat}/I_\eta \simeq\mathcal O_D/I_\eta,\qquad
+        I_s=\{x:v(x)\ge s\},\quad 0<\eta\le1,\quad\eta\in\mathbb Q.        \tag{10}
+\]
+In particular \(K_*\) embeds isometrically in \((C_*)^\flat\). Send a bounded sequence to its sequences of components in the multiplicative description. This is multiplicative, preserves norms and respects addition. Indeed after multiplying by a fixed small constant to make all terms integral, the component at each depth of a sum has the prescribed reduction modulo \(p\) by (10). These reductions determine the sum by the inverse-limit description, and a sequence tending to zero maps to zero. This gives the embedding on passage to completion.
+
+Let \(\mathcal E/\mathcal O_C\) be an extension of an abelian scheme by a split torus, with generic fiber \(E\) and special fiber \(B\). We can choose a fixed \(\eta\) as in (10) with
+\[
+             \mathcal E\bmod I_\eta \simeq B\otimes_k(\mathcal O_C/I_\eta)    \tag{11}
+\]
+as group schemes, using the canonical constants \(k\) in the quotient. Indeed \(\mathcal O_C/I_\eta\) contains \(k\) via the unramified Witt ring, and any fixed finite list of elements of \(\mathcal O_C\) agrees with its residues lifted this way for sufficiently small \(\eta\). To spell this out, descend the scheme (smooth, hence flat of finite type over the valuation ring \(\mathcal O_C\), so of finite presentation), identity, group law, inverse and identities between morphisms to a finitely generated subring of \(\mathcal O_C\). The two maps of this ring into the quotient, directly and via \(k\), agree on a finite generating set for small \(\eta\). We include the split torus and its inclusion in this choice.
+
+Write \(\widetilde M=\lim_{\leftarrow\,[p]}M\) for a group \(M\). There are natural isomorphisms
+\[
+ \widetilde{\mathcal E(\mathcal O_D)}
+   \simeq \widetilde{B(\mathcal O_D/I_\eta)}
+   \simeq \widetilde{B(\mathcal O_{D^\flat})}.                              \tag{12}
+\]
+For either reduction, any points agreeing to depth \(s>0\) have multiples by \(p\) agreeing to depth at least \(\min(s+1,2s)\), by the linear term in the formal group at zero. After \(m\) steps starting at \(\eta\) this gives a bound \(d_m\to\infty\). A compatible tower modulo \(I_\eta\) lifts uniquely by taking at level \(i\) the limit of \([p]^m\) applied to arbitrary lifts of its level \(i+m\). Lifts exist by smoothness and henselianity, and successive approximants agree to depth at least \(d_m\). Completeness in a chart of the common reduction proves the claim.
+
+\subsection{Towers from a division hull}
+
+Denote by \(\lambda_D\) the map from the right side of (12) to \(\mathcal E(\mathcal O_D)\) given by the left side at level zero. It is a homomorphism. On the split torus it takes the sharp of the level-zero coordinates by uniqueness in (12). It commutes with passage to the sequence fields for integral towers, level by level. Indeed on the common reduction this follows from (10) and (11) using the same affine charts, and (12) gives uniqueness. Here equality modulo \(I_\eta\) at every index implies equality modulo \(I_\eta\) at the limit. We do not use the converse.
+
+\begin{stmt}{Lemma 5.1}
+Let \(\Lambda\) be generated by finitely many elements of \(\mathcal E(\mathcal O_C)\). Suppose \(e_n\in\mathcal E(\mathcal O_C)\) and some positive multiple of each \(e_n\) belongs to \(\Lambda\). Choose any integral division towers over \(e_n\) and use (12) to obtain level-zero tilted points \(\xi_n\in B(\mathcal O_K)\). Then
+\[
+                    \xi_n=\gamma_n+x_n,\qquad
+                    \gamma_n\in B(k),\quad x_n\in V_M                       \tag{13}
+\]
+for a single module \(M\) as in \S{}2.
+\end{stmt}
+
+\begin{proof}
+Multiplication by a positive integer on the integral points is surjective. This follows first on the abelian part by properness and divisibility, then by lifting through the torus torsor over a local ring and taking roots of units. Fix towers over the generators. If \([N_n]e_n\) is a combination of the generators, the corresponding difference of towers has level zero equal to zero. It thus belongs to \(T_pE\), the inverse limit of the groups of \(p^i\)-torsion, all integral. Indeed for any torsion point, lift its projection to an integral point. The difference is a torus point with a positive multiple in the unit torus and therefore itself in the unit torus.
+
+Project from (12) at level zero on the tilted side and then subtract the constant reduction. This homomorphism into \(U_B\) sends \(T_pE\) into the \(\mathbb Z_p\)-span of the images of finitely many generators. To see continuity for its profinite topology, a tower vanishing through level \(m\) has tilted level \(m\) zero modulo \(I_\eta\), hence level zero of depth at least \(d_m\). The Tate module is finitely generated over \(\mathbb Z_p\) by the usual structure of semiabelian torsion in characteristic zero. Adjoin the images of the chosen towers of the generators of \(\Lambda\). The construction of \S{}2 gives \(M\) containing every \([N_n]x_n\), which proves (13) by (2).
+\end{proof}
+
+\section{Specialization over a trivially valued field}
+
+Let \(D/C\) be a complete algebraically closed extension. Let \(L\subseteq D^\flat\) be a perfect trivially valued subfield containing \(k\). For a tower \(y=(y_i)\in\widetilde{B(L)}\), denote by \(Y_i\subset B\) the \(k\)-locus of \(y_i\). Thus \([p]Y_{i+1}=Y_i\) by finiteness of multiplication. Write
+\[
+          \mathcal S=\{z\in\widetilde{B(k)}: z_i\in Y_i(k)\ \text{for all }i\}.
+\]
+Every \(k\)-point at each level extends to a tower in \(\mathcal S\), by surjectivity on the loci. We will use both generic and closed points of these varieties.
+
+\subsection{Coefficients}
+
+The closed subfield \(D_L\) generated in \(D\) by \(C\) and the elements \(u^\sharp\) for \(u\in L\) has value group \(\mathbb Q\). Indeed \(W(L)\) embeds into \(\mathcal O_D\) by sending Teichm\"uller representatives to \(u^\sharp\). This is the usual Witt lifting of the map \(L\to\mathcal O_D/p\) in (10). In detail, for Witt coordinates \((u_i)\) the map modulo \(p^{a+1}\) is given by the \(a\)th ghost polynomial on the elements \((u_i^{1/p^a})^\sharp\), that is, by
+\[
+                       \sum_{i=0}^a p^i (u_i^{1/p^i})^\sharp .
+\]
+Indeed these lifts respect the Witt addition and multiplication polynomials modulo \(p\) by (10) and perfection. Changing the \(i\)th input of the ghost polynomial by a multiple of \(p\) changes its term \(p^i X_i^{p^{a-i}}\) by a multiple of \(p^{a+1}\) by the binomial formula. Thus the ghost identities give a ring map at each precision, and the displayed sums are compatible. Reduction to the residue field is injective on \(L\) by triviality of its valuation, so the map on \(W(L)\) is isometric. On \(W(k)\) it is the usual embedding.
+
+Write \(C_0=W(k)[1/p]\subset C\). Each finite extension \(C'/C_0\) in \(C\) is totally ramified and generated by a uniformizer with Eisenstein polynomial, which remains Eisenstein over \(W(L)\). In the power basis the valuations of nonzero summands are distinct modulo \(\mathbb Z\). The compositum with \(W(L)[1/p]\) therefore has value group \(\frac{1}{[C':C_0]}\mathbb Z\) and ring of integers \(\mathcal O_{C'}\otimes_{W(k)}W(L)\). The union of the \(C'\) is dense in \(C\) and completion does not change the value group. This proves the assertion, and also proves injectivity of
+\[
+             (\mathcal O_C/p^a)\otimes_{W(k)} W(L)
+                       \longrightarrow \mathcal O_D/p^a                   \tag{14}
+\]
+for \(a\ge1\), by working at a finite level for the finitely many coefficients modulo \(p^a\). Since \(D_L\) contains lifts of \(L\) reducing by (10) to its given image modulo \(I_\eta\), the construction of (12) on the mixed-characteristic side gives \(\lambda_D(y)\in\mathcal E(\mathcal O_{D_L})\).
+
+\subsection{Analytic equations}
+
+\begin{stmt}{Proposition 6.1}
+Suppose \(\mathcal Z\) is a closed analytic subspace over \(C\) of the analytic domain of integral points of \(\mathcal E\). Then
+\[
+                 \lambda_D(y)\in\mathcal Z(D)
+        \quad\Longleftrightarrow\quad
+                 \lambda_C(z)\in\mathcal Z(C)\quad(z\in\mathcal S).          \tag{15}
+\]
+The right side requires membership for every tower in \(\mathcal S\). In particular the condition on the left depends only on the loci \(Y_i\).
+\end{stmt}
+
+\begin{proof}
+Use an affine open \(\mathcal U\) of the model whose reduction meets \(Y_0\). Its formal completion gives an affinoid domain, with coordinate algebra obtained by completing the affine ring \(p\)-adically and then inverting \(p\). It contains the generic lift, since its reduction is the image of \(y_0\) under the residue embedding of \(L\). Such domains cover the lifts of the closed points. On each it suffices to prove (15) for the vanishing of an analytic function \(f\), considering only \(z_0\) in the corresponding open. Indeed the coherent ideal of a closed analytic subspace on an affinoid is generated by its global sections by Kiehl's Theorem A (for non-proper \(\mathcal E\), the integral-point domain is covered by the affinoids \(\widehat{\mathcal U}_\eta\) and the argument works locally on each). After a fixed scalar multiplication \(f\) is in the completed affine ring. Its evaluation modulo \(p^a\) is given by a regular function over \(\mathcal O_C/p^a\).
+
+Fix \(a\) and choose \(m\) with \(d_m\ge a\). Cover \(Y_m\cap[p^m]^{-1}\mathcal U_k\) by nonempty affine opens \(V\) lying in the reductions of affine opens of \(\mathcal E\). Write \(R\) for the perfection of \(k[V]\), so \(R\) embeds into \(L\) at \(y_m\). Put
+\[
+                     A=(\mathcal O_C/p^a)\otimes_{W(k)} W(R).
+\]
+Modulo \(I_\eta\) this ring is \((\mathcal O_C/I_\eta)\otimes_k R\). Over it the tautological point of \(V\) specifies a point of \(\mathcal E\) via (11). The ideal \(I_\eta A\) is nilpotent since \(I_\eta^{\lceil a/\eta\rceil}\subseteq p^a\mathcal O_C\). Smoothness therefore lifts the point to an \(A\)-point of the chosen affine open. Its multiple by \(p^m\) belongs to \(\mathcal U\), as is seen after reduction by the same nilpotent ideal. Evaluation of \(f\) modulo \(p^a\) there gives an element \(w\in A\).
+
+At the generic point, (14) identifies the image of \(w\) with \(f(\lambda_D(y))\) modulo \(p^a\) by the contraction estimate. Likewise at each \(k\)-point the image in \(\mathcal O_C/p^a\) equals the evaluation on any compatible lift through that point. The estimate applies to points over these truncated rings directly by the formal group, or by lifting them first by smoothness.
+
+Both evaluations detect zero, the closed points taken together. Indeed \(\mathcal O_C/p^a\) is free over \(W_a(k)=W(k)/p^a\). Lift a \(k\)-basis of \(\mathcal O_C/p\) and expand successively modulo the powers of \(p\), using \(p\)-torsion-freeness before reduction for independence. Thus as a module \(A\) is a direct sum of copies of \(W_a(R)\). These inject into \(W_a(L)\) on each summand, and are separated by the \(k\)-points of \(V\) by looking at Witt coordinates, since each element of \(R\) has a \(p\)-power in \(k[V]\) and \(V(k)\) is Zariski dense. Every such closed point can be used since it extends to a compatible tower. This proves the equivalence for the given precision on each open, and all precisions give (15).
+\end{proof}
+
+\subsection{Compatible divisions and translations}
+
+Let \(H\subseteq B\) be the connected subgroup generated by \(Y_0-Y_0\). Choose \(z^0\in\mathcal S\). Translating by this tower, put \(W_i=Y_i-z_i^0\). These varieties contain zero and lie in \(H\). Indeed their images in \(B/H\) are irreducible subsets of finite kernels containing zero. Also \([p^i]W_i=W_0\).
+
+\begin{stmt}{Lemma 6.2}
+Some positive integer \(N\) satisfies
+\[
+                    W_i+[N]H[p^i](k)=W_i\qquad (i\ge0).                    \tag{16}
+\]
+\end{stmt}
+
+\begin{proof}
+Finite sums of the form \(\sum_{j=1}^r (W_0-W_0)\) have increasing irreducible closures, so one such sum is dense in \(H\). Thus there is a dominant signed sum map \(W_0^{2r}\to H\). Take \(M=k(W_0^{2r})\) and use the induced embedding \(k(H)\subset M\). Fix a transcendence basis \(\mathbf t\) of \(M/k(H)\), and write \(D_0=[M:k(H)(\mathbf t)]\). Let \(w_j\) be the coordinates of the generic point of the product. They are each generic on \(W_0\) over \(k\).
+
+For each \(i\), lift every \(w_j\) to a point of \(W_i\) under \([p^i]\) in an algebraic closure of \(M\). Let \(I_i\le H[p^i](k)\) be the subgroup preserving \(W_i\). Every lift is generic on \(W_i\) by finiteness. Its conjugate over \(M\) differs by an element of \(H[p^i](k)\), which then preserves \(W_i\) since the two translates have a generic point in common. The signed sum of the lifts is a division point of the generic point of \(H\), and its orbit over \(M\) has size at most \(|I_i|\). Over \(k(H)\) its orbit has size \(|H[p^i](k)|\), since the source of \([p^i]:H\to H\) is integral and the distinct geometric points of its generic fiber form one orbit, including in the inseparable case. A purely transcendental extension preserves the orbit size. Passing from \(k(H)(\mathbf t)\) to \(M\) reduces it by a factor at most \(D_0\), by the index bound on absolute Galois groups (a purely inseparable part contributes index one). Thus the index of \(I_i\) is bounded by \(D_0\) independently of \(i\), and \(N=D_0!\) works.
+\end{proof}
+
+\subsection{Algebraic loci of lifted towers}
+
+\begin{stmt}{Proposition 6.3}
+Let \(\rho:E^{\mathrm{an}}\to G^{\mathrm{an}}\) be any analytic group homomorphism to a semiabelian variety over \(C\), and let \(c\in G(C)\). The Zariski locus \(Z\) of
+\[
+                             c+\rho(\lambda_D(y))                         \tag{17}
+\]
+is a point if its stabilizer is finite.
+\end{stmt}
+
+\begin{proof}
+By (15), applied to preimages of algebraic subvarieties under translation composed with \(\rho\), the set of points \(c+\rho(\lambda_C(z))\) for \(z\in\mathcal S\) is a Zariski dense subset of \(Z\). Indeed (15) says that a closed algebraic subvariety contains (17) precisely when it contains all these points. For any \(u\in T_pH=\lim_{\leftarrow} H[p^i](k)\), (16) shows that \(\mathcal S+[N]u=\mathcal S\). Thus \(\rho(\lambda_C([N]u))\) stabilizes \(Z\). Under the finiteness hypothesis the elements \(\rho(\lambda_C(u))\) are torsion.
+
+For \(z\in\mathcal S\), the tower \(z-z^0\) lies in \(H(k)\) at every level. Its level zero has finite order since \(k\) is algebraic over a finite field. Multiplying by this order therefore gives an element of \(T_pH\). Consequently all the displayed specializations differ from the one at \(z^0\) by torsion. After translating the specialization at \(z^0\) to zero, we have dense torsion. By \cite[{Theorem 3.6(a), see also Theorem 3.7}]{PR}, \(Z\) is a translate of the identity component of its stabilizer. Its finite stabilizer forces dimension zero.
+\end{proof}
+
+\section{Uniformization and periods}
+
+We give the details of the form of Raynaud uniformization needed for the possibly nonproper group \(G\). We use an extension \(\mathcal E\) as in \S{}5, an analytic quotient homomorphism \(\rho\) and a lattice \(\Delta\) with
+\[
+              0\longrightarrow\Delta\longrightarrow E^{\mathrm{an}}
+                      \xrightarrow{\rho}G^{\mathrm{an}}\longrightarrow0.     \tag{18}
+\]
+Let \(T\simeq\mathbb G_m^d\) be the split torus of \(E\). There is a continuous tropicalization homomorphism on valued points \(\operatorname{trop}\) with values in \(\mathbb R^d\), given by \(v\) on the torus, with kernel the integral points of \(\mathcal E\). It maps \(\Delta\) injectively to a lattice in a real subspace. In particular \(\Delta\) has finite rank.
+
+Indeed write \(G\) as an extension of an abelian variety \(A\) by a split torus of rank \(b\). Start with the uniformization of \(A\) by an extension \(E_0\) of a good reduction abelian variety \(A_0\) by a split torus, modulo the lattice \(\Delta_0\) \cite[{\S{}\S{}3.1--3.4}]{F} (following Bosch--L\"utkebohmert \cite{BL91}). Write \(q_0:E_0\to A_0\). The extension defining \(G\) amounts to \(b\) rigidified translation-invariant line bundles on \(A\). For each, lift the corresponding point of the dual abelian variety to its Raynaud extension. By \cite[{Theorem 3.10 and Proposition 3.13}]{F} (restating \cite[{Theorems 6.7 and 6.13, Corollaries 4.11 and 4.12}]{BL91}) the bundle is the descent of \(q_0^*L\) for a rigidified translation-invariant line bundle \(L\) on \(A_0\), with descent given by a homomorphism from \(\Delta_0\) into the extension \(L^\times\) lifting \(q_0|_{\Delta_0}\). Here \(L^\times\) denotes the complement of the zero section. In the notation of \cite{F}, our \(A_0,\Delta_0\) are \(B,M'\). The triple \((L_{x'},0,c_{x'})\) of \cite[{Proposition 3.13}]{F} has \(\lambda=0\), so the descent action is translation by those lifts.
+
+Take the fiber product of \(E_0\) and these \(b\) extensions over \(A_0\). With the graph of the lifts as \(\Delta\), descent gives (18). The descended torus torsor is identified with that of \(G\) preserving rigidifications. Its multiplication agrees with the given one, since the ratio of two multiplication laws compatible with the torus actions is an analytic map from \(A^{\mathrm{an}}\times A^{\mathrm{an}}\) into a torus, hence constant by properness and trivial by rigidification.
+
+The extension \(E\) has the indicated integral model. Each of its classes extends to a section of the dual abelian scheme by properness and gives a multiplicative line bundle by the Poincar\'e bundle. In local integral trivializations the valuations of the fiber coordinates define \(\operatorname{trop}\). Changes of frames are by units and the multiplicative isomorphisms are integral, which proves the stated properties. Projection to \(E_0\) recovers the full lattice of its uniformization in the first toric coordinates \cite[{\S{}3.2}]{F}. This proves the assertion about \(\Delta\).
+
+\subsection{Bounded representatives}
+
+Choose generators \(\delta_1,\ldots,\delta_e\) forming a basis of \(\Delta\). If \(P\in G(C)\) is torsion, take a lift \(Q\in E(C)\). Subtract integral combinations of the periods so that
+\[
+                 [N]Q=\sum_j a_j\delta_j,\qquad
+                 N>0,\qquad 0\le a_j<N                                    \tag{19}
+\]
+for integers \(a_j\). Thus \(r=\operatorname{trop}(Q)\in\mathbb Q^d\) lies in a fixed bounded box. The inverse image of a closed rational box is compact. Indeed use a finite covering by formal affine charts of the good reduction abelian part trivializing the torus torsor. Over each one gets a product of an affinoid with closed polyannuli, as in \cite[{Remark 3.3}]{F} (see \cite[{\S{}1}]{BL91}). This proves compactness of the closure in Theorem B by taking the continuous image in \(G^{\mathrm{an}}\).
+
+Choose compatible powers \(p^u\in C^\times\) for all rational \(u\), for example by taking successive compatible factorial roots. We also write \(p^r\) for the resulting torus point. Then
+\[
+        Q=e_P+p^r,\qquad e_P\in\mathcal E(\mathcal O_C),\qquad
+        [N]e_P=\sum_j a_j\big(\delta_j-p^{\operatorname{trop}(\delta_j)}\big).   \tag{20}
+\]
+Since \(v(C^\times)=\mathbb Q\), we have \(\operatorname{trop}(\delta_j)\in\mathbb Q^d\). The terms in parentheses are fixed points of tropicalization zero and hence integral. Thus Lemma 5.1 applies to the integral terms \(e_P\). Choose \(\pi^u\) in \(K\) to have components \(p^{u/p^i}\), consistently with \S{}4.
+
+For a sequence of such \(Q_n=e_n+p^{r_n}\) let \(\bar e\in\mathcal E(\mathcal O_{C_*})\) be represented by \(e_n\) and \(t\in T(C_*)\) by \(p^{r_n}\). Then \(\rho(\bar e+t)\) represents the ultralimit of the \(P_n\). In fact coordinates of integral points pass to the limit in a fixed formal affine chart as in \S{}4. On the product with a bounded closed polyannulus, evaluation of any analytic function commutes with taking bounded sequences modulo norm tending to zero, by uniform approximation by polynomials in affinoid generators. Thus the corresponding seminorm is the ultralimit, and we can apply continuity of the quotient map. This argument also explains the use of boundedness for nonproper \(G\).
+
+\section{End of the proof}
+
+Write \(D=C_*\) and let \(r_\infty=\lim r_n\). The characters \(m\in\mathbb Z^d\) with \(\langle m,r_\infty\rangle\in\mathbb Q\) form a saturated sublattice. Choose a character basis starting with a basis of this sublattice. In these coordinates, absorb the constant rational powers in the first coordinates into a fixed translation. The point \(\bar e+t\) of \S{}7.1 becomes
+\[
+                      c_0+\bar e+t_0+t_1,                                 \tag{21}
+\]
+where \(c_0\in T(C)\), \(t_0\) is represented in the first coordinates by powers \(p^{s_n}\) with \(s_n\to0\), and the remaining coordinates of \(t_1\) have valuations linearly independent modulo \(\mathbb Q\). This means that no nonzero integral combination of them belongs to \(\mathbb Q\). Empty sets of coordinates give identity elements.
+
+By Lemma 5.1, (12) and compatibility with sequence fields, \(\bar e\) is \(\lambda_D\) of a tower whose tilted level zero is represented by \(\gamma_n+x_n\) as in (13). Also \(t_0\) consists of units in \(D\), even though its representatives need not be units in \(C\). It is \(\lambda_D\) of a torus tower with level zero represented by \(\pi^{s_n}\), by the multiplicative description of the tilt. Apply Proposition 4.2 to the two sets of coordinates together and then add in \(B\). The tilted level zero of their sum is a fixed integral point over \(K\) plus a point over a trivially valued field.
+
+Choose a tower over that fixed point in \(B(\mathcal O_K)\) by divisibility and subtract it at all levels. All resulting points are defined over a common perfect trivially valued field \(L\subseteq D^\flat\) containing \(k\). Indeed multiplication by \(p\) is finite, and the relative algebraic closure of a trivially valued field in \(D^\flat\) is still trivially valued. We have proved
+\[
+                 \bar e+t_0=c_1+\lambda_D(y),\qquad
+                 c_1\in E(C),\quad y\in\widetilde{B(L)}.                    \tag{22}
+\]
+By \S{}6.1, \(\lambda_D(y)\) is defined over \(D_L\), a field with value group \(\mathbb Q\).
+
+\subsection{Independent valuations}
+
+Suppose the locus \(Z\) of the ultralimit has finite stabilizer. If the last torus in (21) has positive dimension, denote its coordinates at \(t_1\) by \(u_1,\ldots,u_h\). Every nonzero Laurent polynomial over \(D_L\) in these coordinates, with like terms collected, has a unique term of least valuation. Indeed any tie would give an integral relation on the valuations modulo \(\mathbb Q\). Hence the \(u_i\) are algebraically independent over \(D_L\) and replacing any \(u_i\) by \(\alpha_i u_i\) for \(\alpha_i\in\mathcal O_C^\times\) defines an isometry of \(D_L(u_1,\ldots,u_h)\) fixing \(D_L\). It extends to its completion.
+
+By (21)--(22) we can evaluate the quotient map over this complete field. Thus all these replacements give the same Berkovich point over \(C\), by functoriality under isometric field maps. On \(G\) they translate by the images under \(\rho\) of the corresponding torus units. Each such translation preserves \(Z\). These images are infinite in number since \(\Delta\) has trivial intersection with the unit torus, contradicting finiteness.
+
+Consequently the last torus is absent, and the ultralimit is represented by (17) with \(c=\rho(c_0+c_1)\). Proposition 6.3 says that \(Z\) is a point. This proves the finite-stabilizer assertion and completes the proofs of Theorems B and A. \qed
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{BL91}
+
+\bibitem[BL91]{BL91} S. Bosch and W. L\"utkebohmert, Degenerating abelian varieties, \emph{Topology} 30 (1991), no. 4, 653--698.
+
+\bibitem[C]{C} C. Corpet, Torsion subschemes and the Tate--Voloch conjecture over \(p\)-adic fields, arXiv:1309.7237v1.
+
+\bibitem[D]{D} J. F. Voloch, Distance functions on varieties over non-archimedian local fields, \emph{Rocky Mountain J. Math.} 27 (1997), no. 2, 635--641.
+
+\bibitem[F]{F} T. Foster, J. Rabinoff, F. Shokrieh, A. Soto, Non-Archimedean and tropical theta functions, arXiv:1705.08212v2.
+
+\bibitem[P]{P} P. Scholze, Perfectoid spaces, \emph{Publ. Math. Inst. Hautes \'Etudes Sci.} 116 (2012), 245--313 (arXiv:1111.4914v1).
+
+\bibitem[PR]{PR} R. Pink and D. R\"ossler, On \(\psi\)-invariant subvarieties of semiabelian varieties and the Manin--Mumford conjecture, \emph{J. Algebraic Geom.} 13 (2004), no. 4, 771--798.
+
+\bibitem[Q]{Q} C. Qiu, The Manin--Mumford conjecture and the Tate--Voloch conjecture for a product of Siegel moduli spaces, \emph{Algebra Number Theory} 17 (2023), no. 5, 981--1016.
+
+\bibitem[S]{S} T. Scanlon, The conjecture of Tate and Voloch on \(p\)-adic proximity to torsion, \emph{Int. Math. Res. Not.} 1999, no. 17, 909--914.
+
+\bibitem[TV]{TV} J. Tate and J. F. Voloch, Linear forms in \(p\)-adic roots of unity, \emph{Int. Math. Res. Not.} 1996, no. 12, 589--601.
+
+\bibitem[V]{V} J. F. Voloch, The \(p\)-adic distance of special points to subvarieties, arXiv:2510.08786v1.
+
+\end{thebibliography}
+
+\end{document}

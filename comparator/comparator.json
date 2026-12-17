@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "TateVolochCp",
+  "definition_names": [],
+  "theorem_names": [
+    "TateVolochCp.sec1_1_theorem_A_from_B",
+    "TateVolochCp.sec2_1_sparse_vector_space",
+    "TateVolochCp.sec2_1_sparse_tendsto_zero",
+    "TateVolochCp.sec2_1_primitive_expression",
+    "TateVolochCp.lemma_3_1_distinct_valuations",
+    "TateVolochCp.lemma_3_1_big_O",
+    "TateVolochCp.sec3_2_exponent_trichotomy",
+    "TateVolochCp.prop_4_2_saturated_sublattice",
+    "TateVolochCp.prop_4_2_no_ties",
+    "TateVolochCp.sec5_depth_tendsto",
+    "TateVolochCp.sec6_1_ghost_term",
+    "TateVolochCp.lemma_6_2_levelwise",
+    "TateVolochCp.lemma_6_2_uniform_stabilizer",
+    "TateVolochCp.prop_6_3_specializations_stable",
+    "TateVolochCp.prop_6_3_torsion_differences",
+    "TateVolochCp.prop_6_3_point",
+    "TateVolochCp.sec7_1_reduce_periods",
+    "TateVolochCp.sec7_1_period_box",
+    "TateVolochCp.sec7_1_period_kernel",
+    "TateVolochCp.sec8_rational_saturated_sublattice",
+    "TateVolochCp.sec8_1_algebraic_independence",
+    "TateVolochCp.sec8_1_field_automorphism",
+    "TateVolochCp.sec8_1_completion_extension",
+    "TateVolochCp.sec8_1_unit_replacement_value"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
