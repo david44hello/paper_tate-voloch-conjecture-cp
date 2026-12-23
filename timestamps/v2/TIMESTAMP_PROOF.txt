@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-23 11:37:43 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: ef495e5c00acb1d68099ce4d0e22149eb286447d879dc19d0462c1d22b1118f1
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-23 11:37:41 UTC (signed by DigiCert, serial 0x77891E3D6692EAC0C1EB9BC54190075D; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-23 11:37 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981310 at 2026-12-23 13:40:58 UTC (block hash 00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 ef495e5c00acb1d68099ce4d0e22149eb286447d879dc19d0462c1d22b1118f1) at 2026-12-23 11:37:41 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): tate_voloch_conjecture_cp_v2_frozen.pdf.tsr certifies tate_voloch_conjecture_cp_v2_frozen.pdf (SHA-256 e830778437b6c95a577da8bfef6bcee08dbbaddffd2964a2e40553323221efd0) at 2026-12-23 11:37:41 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 ef495e5c00acb1d68099ce4d0e22149eb286447d879dc19d0462c1d22b1118f1) — Pending Bitcoin confirmation — submitted 2026-12-23 11:37 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): tate_voloch_conjecture_cp_v2_frozen.pdf.ots certifies tate_voloch_conjecture_cp_v2_frozen.pdf (SHA-256 e830778437b6c95a577da8bfef6bcee08dbbaddffd2964a2e40553323221efd0) — Pending Bitcoin confirmation — submitted 2026-12-23 11:37 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 ef495e5c00acb1d68099ce4d0e22149eb286447d879dc19d0462c1d22b1118f1) — Confirmed in Bitcoin block #981310 at 2026-12-23 13:40:58 UTC (block 00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639).
+- OpenTimestamps (.ots): tate_voloch_conjecture_cp_v2_frozen.pdf.ots certifies tate_voloch_conjecture_cp_v2_frozen.pdf (SHA-256 e830778437b6c95a577da8bfef6bcee08dbbaddffd2964a2e40553323221efd0) — Confirmed in Bitcoin block #981310 at 2026-12-23 13:40:58 UTC (block 00000000000000000001fe1082397c799ddb6e8ba04a8bb286c18b8d3b74e639).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
