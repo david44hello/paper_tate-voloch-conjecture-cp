@@ -1,10 +1,11 @@
 # Torsion Points Can't Sneak Up on Subvarieties: Tate–Voloch (1996) Conjecture Proved
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)  
-**Zenodo Concept DOI:** [10.5281/zenodo.25319894](https://doi.org/10.5281/zenodo.25319894)
-
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Torsion Points Can't Sneak Up on Subvarieties: Tate–Voloch (1996) Conjecture Proved*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/BMPWB.XYBOT  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25563315  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25319894  
+**Hexagon:** https://hexagonmath.org/2612.03332  
 
 ## Summary
 
@@ -12,28 +13,14 @@ We prove the Tate–Voloch conjecture for every semiabelian variety `G` over `�
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/tate_voloch_conjecture_cp_v1.pdf` | Frozen `v1` manuscript PDF (14 pages) |
-| `paper/tate_voloch_conjecture_cp.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`TateVolochCp`, `23` unconditional `PROVED` + `1` conditional `PROVED GIVEN` = `24` mapped declarations across `19` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/tate_voloch_conjecture_cp_v2.pdf` — Frozen `v2` manuscript PDF (14 pages).
+- `paper/tate_voloch_conjecture_cp_v2.tex` — Standalone public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1`](https://github.com/david44hello/paper_tate-voloch-conjecture-cp/tree/v1/lean), Apache License 2.0).
+- Earlier release: tag [`v1`](https://github.com/david44hello/paper_tate-voloch-conjecture-cp/tree/v1).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`23` unconditional `PROVED` + `1` conditional `PROVED GIVEN` = `24` mapped declarations, `0` custom axioms; Theorems A and B kept in paper):** Key steps of the proofs are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32` (with no assumption beyond stated hypotheses except Theorem 3.6(a) of Pink–Rössler in the final step of Proposition 6.3), including the deduction of (1) from Theorem B, sparse sequences and `x = F^h w` in Section 2.1, Lemma 3.1 scale estimates and Section 3.2 exponent trichotomy, Proposition 4.2 lattice steps, Lemma 6.2 `(16)` and Proposition 6.3 tower/torsion/locus steps, Section 7.1 `(19)`, `(20)` and bounded box, and Section 8.1 algebraic independence, field automorphism, and completion steps. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
-
-## How to Verify
-
-From the repository root:
-
-```bash
-sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
-(cd lean && bash scripts/check.sh)
-```
-
-For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
+Lean 4 source: https://github.com/david44hello/paper_tate-voloch-conjecture-cp/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 15 of 24 checked statements are proved unconditionally (sparse sequences in Section 2.1, valuation-scale bounds in Lemma 3.1 and exponent trichotomy in Section 3.2, lattice steps in Proposition 4.2, ghost-polynomial congruences in Section 6.1, specialization stability in Proposition 6.3, period-box reductions in Section 7.1, and saturated-sublattice, completion, and unit-replacement steps in Section 8), and 9 (the final point-locus step of Proposition 6.3, together with the display 1 deduction in Section 1.1, the primitive-expression step in Section 2.1, depth growth in Section 5, the levelwise-stabilizer, uniform-stabilizer, and torsion-difference steps of Lemma 6.2 and Proposition 6.3, and the algebraic-independence and field-automorphism steps of Section 8.1) are proved from the torsion-closure stability hypothesis cited from Pink and Rossler, 2004, Theorem 3.6(a) for the first and, for the other eight, unformalized premises established in the paper's own text: projected-torsion discreteness and Theorem B in Section 1.1, formal-depth estimates in Section 2, the contraction recurrence after display 12 in Section 5, geometric Galois-action orbit premises in Lemma 6.2, and value-group rationality from Section 6.1, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems A and B, Raynaud uniformization, Berkovich spaces, perfectoid tilts, and the unformalized geometric steps of Sections 1–8 are not formalized as stated.
 
 ## License
 
